@@ -30,6 +30,7 @@
 | Feather OS (по умолчанию) | `doas startwarm` | KDE Plasma 6 | обычный ПК и ноутбук |
 | Feather Light | `doas startwarm light` | LXQt | слабые машины, около 1 ГБ ОЗУ (цель, не измерено) |
 | XFeather | `doas startwarm xfce` | XFCE | середина между KDE и Light |
+| Feather Simple | `doas startwarm simple` | XFCE, крупный шрифт и курсор, Firefox | для новичков и пожилых пользователей |
 
 Версия ядра у всех одна: FreeBSD с Linux ABI.
 

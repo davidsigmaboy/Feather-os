@@ -32,6 +32,12 @@ if [ -z "$USER_NAME" ]; then
     exit 1
 fi
 
+if ! fetch -q -o /dev/null https://pkg.FreeBSD.org/ >/dev/null 2>&1; then
+    echo "Нет интернета. startwarm ставит пакеты, ему нужна сеть."
+    echo "Подключите кабель или настройте Wi-Fi (doas sh scripts/wifi-setup.sh) и запустите снова: doas startwarm"
+    exit 1
+fi
+
 say "Определяю железо"
 PCI=$(pciconf -lv 2>/dev/null || true)
 # Коды вендоров PCI: Intel 8086, NVIDIA 10de, AMD 1002, Qualcomm Atheros 168c.
@@ -75,7 +81,11 @@ fi
 
 say "Wi-Fi"
 if [ "$HAS_INTEL_WIFI" = yes ]; then
-    echo "Intel Wi-Fi найден. Автоустановки драйвера пока нет: проверьте вручную."
+    # Драйверы Intel входят в базовую систему; прошивка ставится пакетом.
+    loader_add if_iwm_load
+    loader_add if_iwx_load
+    pkg install -y iwlwifi-firmware-kmod || echo "Прошивка Intel Wi-Fi не установилась, Wi-Fi может не работать."
+    echo "Intel Wi-Fi: драйвер включён при загрузке."
 fi
 if [ "$HAS_SNAPDRAGON" = yes ]; then
     echo "Qualcomm/Snapdragon найден. Во FreeBSD такого драйвера нет, Wi-Fi может не работать."

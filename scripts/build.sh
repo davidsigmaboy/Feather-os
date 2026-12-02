@@ -11,6 +11,7 @@ SRC=${SRC:-/usr/src}
 KERNCONF=FEATHER
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 JOBS=${JOBS:-$(sysctl -n hw.ncpu)}
+OUT="$SRC/sys/amd64/conf/$KERNCONF"
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "Запустите от root." >&2
@@ -18,12 +19,27 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 if [ ! -d "$SRC/sys" ]; then
-    echo "Не найдены исходники FreeBSD в $SRC (git clone https://git.freebsd.org/src.git)" >&2
+    echo "Не найдены исходники FreeBSD в $SRC" >&2
     exit 1
 fi
 
-echo ">> Копирую конфиг ядра $KERNCONF"
-cp "$HERE/kernel/FEATHER" "$SRC/sys/amd64/conf/$KERNCONF"
+echo ">> Готовлю конфиг ядра $KERNCONF (пропускаю опции, которых нет в этой версии)"
+: > "$OUT"
+while IFS= read -r line; do
+    case "$line" in
+        "options "*)
+            opt=$(echo "$line" | awk '{print $2}')
+            if grep -q "^$opt[[:space:]]" "$SRC/sys/conf/options" 2>/dev/null; then
+                echo "$line" >> "$OUT"
+            else
+                echo "!! опция $opt не найдена в $SRC/sys/conf/options, пропущена" >&2
+            fi
+            ;;
+        *)
+            echo "$line" >> "$OUT"
+            ;;
+    esac
+done < "$HERE/kernel/FEATHER"
 
 cd "$SRC"
 

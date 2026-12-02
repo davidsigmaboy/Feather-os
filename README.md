@@ -19,7 +19,7 @@
 2. Сборка: `scripts/build.sh`
 3. Установка ядра и мира: `make installkernel KERNCONF=FEATHER && make installworld` (в `/usr/src`), затем `mergemaster` или `etcupdate`, и перезагрузка
 4. Конфиги: `scripts/install-config.sh имя_пользователя`
-5. KDE: `pkg install kde6 sddm`
+5. KDE (после установки, с интернетом, от root): `scripts/install-desktop.sh`
 6. ISO-образ: `scripts/make-iso.sh` (сборка через `make release` в `/usr/src/release`).
 7. Для Arch и Fedora: положить rootfs в `/compat/arch` и `/compat/fedora`, смонтировать `/proc` и `/dev` внутрь chroot.
 

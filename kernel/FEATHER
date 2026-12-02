@@ -1,20 +1,11 @@
-# FEATHER — конфигурация ядра Feather OS (amd64)
+# FEATHER — конфиг ядра Feather OS (amd64), основа GENERIC.
 #
-# Сборка: cp kernel/FEATHER /usr/src/sys/amd64/conf/ && scripts/build.sh
-# Основа — GENERIC со всеми драйверами FreeBSD.
-
+# Опции ниже проверяются в scripts/build.sh: если опции нет в этой версии
+# FreeBSD, она пропускается с предупреждением (сборка не падает).
 include         GENERIC
 ident           FEATHER
 
-# Linux ABI (linuxulator) вшит в ядро, модуль не нужен.
-# Позволяет запускать большинство Linux-программ на x86-64.
+# Linux ABI (linuxulator) и LinuxKPI (драйверы GPU/Wi-Fi из Linux через drm-kmod).
 options         COMPAT_LINUX
 options         COMPAT_LINUX32
-
-# LinuxKPI: слой совместимости для драйверов из Linux (графика, Wi-Fi и т.д.).
-# Нужен для drm-kmod (драйверы AMD/Intel GPU).
 options         COMPAT_LINUXKPI
-
-# Ядро с отладкой выключено по умолчанию для скорости.
-nooptions       KDB
-nooptions       DDB

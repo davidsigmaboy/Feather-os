@@ -1,0 +1,54 @@
+#!/bin/sh
+# feather-pkg — единая точка для пакетов Feather OS.
+#
+#   feather-pkg install vim          нативный pkg (FreeBSD)
+#   feather-pkg --arch -Syu          pacman внутри chroot с Arch
+#   feather-pkg --fedora install vim dnf внутри chroot с Fedora
+#
+# Rootfs Arch и Fedora должны лежать в /compat/arch и /compat/fedora.
+# Запускать через doas (нужны права root для pkg и chroot).
+
+set -eu
+
+ARCH_ROOT=/compat/arch
+FEDORA_ROOT=/compat/fedora
+
+usage() {
+    cat <<EOF
+Использование: feather-pkg [--arch | --fedora] <команда> [аргументы]
+
+  без флага   нативный pkg (пакеты FreeBSD)
+  --arch      pacman в $ARCH_ROOT
+  --fedora    dnf в $FEDORA_ROOT
+EOF
+}
+
+target=native
+case "${1:-}" in
+    -h|--help|"")
+        usage
+        exit 0
+        ;;
+    --arch)
+        target=arch
+        shift
+        ;;
+    --fedora)
+        target=fedora
+        shift
+        ;;
+esac
+
+case "$target" in
+    native)
+        exec pkg "$@"
+        ;;
+    arch)
+        [ -d "$ARCH_ROOT/usr" ] || { echo "Нет rootfs Arch в $ARCH_ROOT" >&2; exit 1; }
+        exec chroot "$ARCH_ROOT" /usr/bin/pacman "$@"
+        ;;
+    fedora)
+        [ -d "$FEDORA_ROOT/usr" ] || { echo "Нет rootfs Fedora в $FEDORA_ROOT" >&2; exit 1; }
+        exec chroot "$FEDORA_ROOT" /usr/bin/dnf "$@"
+        ;;
+esac

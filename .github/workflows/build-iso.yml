@@ -1,0 +1,39 @@
+name: build-feather-iso
+
+# Ручной запуск: Actions → build-feather-iso → Run workflow.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Бесплатный раннер Linux; внутри него поднимается виртуальная машина FreeBSD.
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build inside FreeBSD VM
+        uses: cross-platform-actions/action@v0.24.0
+        with:
+          operating_system: freebsd
+          version: '14.2'
+          architecture: x86-64
+          memory: 8G
+          cpu_count: 4
+          disk_size: 60G
+          shell: sh
+          run: |
+            set -eux
+            pkg install -y git
+            git clone --depth 1 --branch releng/14.2 https://git.freebsd.org/src.git /usr/src
+            ls -la
+            SRC=/usr/src JOBS=4 sh scripts/build.sh
+            SRC=/usr/src JOBS=4 sh scripts/make-iso.sh
+            mkdir -p out
+            find /usr/obj -name '*.iso' -exec cp {} out/ \;
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feather-iso
+          path: out/*.iso
+          if-no-files-found: error

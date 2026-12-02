@@ -1,0 +1,8 @@
+NAME="Feather OS"
+VERSION="0.1"
+ID=feather
+ID_LIKE=freebsd
+VERSION_ID=0.1
+PRETTY_NAME="Feather OS 0.1 (на базе FreeBSD)"
+HOME_URL="https://example.invalid/feather-os"
+LOGO=feather

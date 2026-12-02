@@ -1,0 +1,52 @@
+#!/bin/sh
+#
+# PROVIDE: feather_firstboot
+# REQUIRE: NETWORKING
+# BEFORE: LOGIN
+# KEYWORD: firstboot
+#
+# Однократная настройка Feather OS при первой загрузке с сетью:
+# doas, группа wheel, fastfetch, KDE Plasma и SDDM из зеркала FreeBSD.
+# Если сети нет или что-то упало, попробует снова при следующей загрузке.
+
+. /etc/rc.subr
+
+name="feather_firstboot"
+rcvar="feather_firstboot_enable"
+start_cmd="feather_firstboot_run"
+stop_cmd=":"
+
+FEATHER_SHARE=/usr/local/share/feather-os
+MARKER=/var/db/feather-firstboot.done
+
+feather_firstboot_run()
+{
+    if [ -e "$MARKER" ]; then
+        return 0
+    fi
+
+    # Первый обычный пользователь (uid от 1001).
+    user=$(awk -F: '$3 >= 1001 && $3 < 65534 { print $1; exit }' /etc/passwd)
+    if [ -z "$user" ]; then
+        echo "feather: нет обычного пользователя, повторю при следующей загрузке"
+        return 0
+    fi
+
+    if ! fetch -q -o /dev/null https://pkg.FreeBSD.org/ >/dev/null 2>&1; then
+        echo "feather: нет связи с зеркалом, повторю при следующей загрузке"
+        return 0
+    fi
+
+    echo "feather: первичная настройка для пользователя $user"
+    if sh "$FEATHER_SHARE/scripts/install-config.sh" "$user" &&
+       sh "$FEATHER_SHARE/scripts/install-desktop.sh"; then
+        touch "$MARKER"
+        echo "feather: готово"
+    else
+        echo "feather: что-то не сработало, повторю при следующей загрузке"
+    fi
+    return 0
+}
+
+load_rc_config $name
+run_rc_command "$1"

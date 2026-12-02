@@ -23,6 +23,16 @@
 
 Если интернета нет, `startwarm` подождёт и попробует снова при следующей загрузке.
 
+## Версии
+
+| Версия | Команда | Рабочий стол | Для какого железа |
+|---|---|---|---|
+| Feather OS (по умолчанию) | `doas startwarm` | KDE Plasma 6 | обычный ПК и ноутбук |
+| Feather Light | `doas startwarm light` | LXQt | слабые машины, около 1 ГБ ОЗУ (цель, не измерено) |
+| XFeather | `doas startwarm xfce` | XFCE | середина между KDE и Light |
+
+Версия ядра у всех одна: FreeBSD с Linux ABI.
+
 ## Что уже есть в FreeBSD без установки
 
 - USB: xhci, ehci, uhci, umass.

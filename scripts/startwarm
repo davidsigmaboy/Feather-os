@@ -10,6 +10,13 @@
 #     KDE Plasma, SDDM, doas, fastfetch.
 set -eu
 
+# Версия: kde (по умолчанию), light (LXQt, лёгкая), xfce.
+FLAVOR=${1:-kde}
+case "$FLAVOR" in
+    kde|light|xfce) ;;
+    *) echo "Версии: doas startwarm [kde|light|xfce]"; exit 1 ;;
+esac
+
 SHARE=/usr/local/share/feather-os
 MARKER=/var/db/feather-firstboot.done
 LOADER=/boot/loader.conf
@@ -59,8 +66,8 @@ pkg update -f
 say "Настраиваю doas, wheel, fastfetch для $USER_NAME"
 sh "$SHARE/scripts/install-config.sh" "$USER_NAME"
 
-say "Ставлю KDE Plasma и SDDM"
-sh "$SHARE/scripts/install-desktop.sh"
+say "Ставлю рабочий стол: $FLAVOR"
+sh "$SHARE/scripts/install-desktop.sh" "$FLAVOR"
 
 say "Драйверы видеокарт"
 if [ "$HAS_NVIDIA" = yes ]; then
@@ -95,7 +102,7 @@ say "Сетевые и USB-драйверы"
 echo "USB и сетевые Intel/Realtek уже входят в ядро FreeBSD по умолчанию."
 
 say "Завершаю"
-sysrc sddm_enable=YES dbus_enable=YES
 touch "$MARKER"
 echo ""
+echo "Версия: Feather OS $FLAVOR"
 echo "Готово. Перезагрузите систему командой: reboot"

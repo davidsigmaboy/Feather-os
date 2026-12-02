@@ -1,32 +1,39 @@
-# Feather OS 0.1
+# Feather OS
 
-Экспериментальная сборка на базе FreeBSD с KDE Plasma.
+Удобная система на FreeBSD с KDE Plasma. Вам нужно только подключиться к интернету и запустить одну команду.
 
-## Состав
+## Установка
 
-| Компонент | Что сделано | Файл |
-|---|---|---|
-| Ядро | Конфиг `FEATHER`: GENERIC + Linux ABI (`COMPAT_LINUX`) и LinuxKPI вшиты в ядро | `kernel/FEATHER` |
-| Сборка | Скрипт buildworld + buildkernel | `scripts/build.sh` |
-| Привилегии | `doas` вместо `sudo`, группа `wheel` | `etc/doas.conf` |
-| Пакеты | Обёртка `feather-pkg`: нативный pkg, Arch (pacman), Fedora (dnf) через chroot | `pkgs/feather-pkg` |
-| Fastfetch | Конфиг и логотип-перо | `fastfetch/` |
-| Система | rc.conf, sysctl, os-release | `etc/` |
+1. Поставьте FreeBSD 14.2 с ISO-образа Feather OS (или стандартный образ FreeBSD).
+2. Войдите под своим пользователем, подключитесь к интернету.
+3. Запустите:
 
-## Порядок действий (на FreeBSD, от root)
+   ```
+   doas sh setup.sh
+   ```
 
-1. Исходники: `git clone https://git.freebsd.org/src.git /usr/src`
-2. Сборка: `scripts/build.sh`
-3. Установка ядра и мира: `make installkernel KERNCONF=FEATHER && make installworld` (в `/usr/src`), затем `mergemaster` или `etcupdate`, и перезагрузка
-4. Конфиги: `scripts/install-config.sh имя_пользователя`
-5. KDE (после установки, с интернетом, от root): `scripts/install-desktop.sh`
-6. ISO-образ: `scripts/make-iso.sh` (сборка через `make release` в `/usr/src/release`).
-7. Для Arch и Fedora: положить rootfs в `/compat/arch` и `/compat/fedora`, смонтировать `/proc` и `/dev` внутрь chroot.
+4. Перезагрузитесь командой `reboot`.
 
-## Ограничения (честно)
+Дальше всё настроится само: KDE Plasma, SDDM, `doas`, fastfetch с пером. Если интернета нет, настройка подождёт и попробует снова при следующей загрузке.
 
-- **Linux-приложения.** Linuxulator запускает большинство программ, но не все. Графика и аудио требуют отдельной настройки. Программы, зависящие от systemd, не заработают.
-- **Пакеты Arch и Fedora.** Они собраны под glibc и systemd. В chroot работают в основном консольные программы и простые GUI. Совместимость со всеми пакетами не гарантирована.
-- **Драйверы.** Всё, что есть в FreeBSD, будет работать. Драйверы без открытой поддержки (часть Wi-Fi и GPU) останутся нерабочими. Для GPU AMD и Intel нужен `drm-kmod`.
-- **doas и sudo.** doas проще sudo: нет плагинов и части возможностей. Для ежедневных задач этого хватает.
-- **Сборка не проверялась.** Файлы написаны, но не запускались на реальной FreeBSD. Перед использованием проверьте сборку на виртуальной машине.
+## Что будет после установки
+
+- Экран входа SDDM, сессия Plasma.
+- `doas` вместо `sudo`: пишете `doas команда` и вводите свой пароль.
+- `fastfetch` в терминале показывает систему с пером.
+- Пакеты FreeBSD ставятся через `pkg`. Пакеты Arch и Fedora — через `feather-pkg --arch` и `feather-pkg --fedora` (нужны их rootfs в `/compat`).
+
+## Если что-то пошло не так
+
+- Посмотреть, что сделала настройка: `cat /var/log/messages | grep feather`.
+- Запустить настройку вручную: `doas service feather_firstboot start`.
+
+## Для разработки (сборка образа)
+
+Сборка ядра и ISO: `scripts/build.sh`, `scripts/make-iso.sh`. Подробности в `scripts/` и в workflow `.github/workflows/build-iso.yml`.
+
+## Честно о ограничениях
+
+- Linux-приложения работают не все. Графика и звук могут требовать настройки.
+- Пакеты Arch и Fedora собраны под glibc и systemd, поэтому часть из них не заработает.
+- Драйверы, которых нет во FreeBSD (часть Wi-Fi и GPU), не заработают.

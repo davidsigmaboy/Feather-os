@@ -25,7 +25,7 @@ jobs:
           run: |
             set -eux
             pkg install -y git
-            git clone --depth 1 --branch releng/14.2 https://git.freebsd.org/src.git /usr/src
+            git clone --depth 1 --branch releng/14.2 https://github.com/freebsd/freebsd-src.git /usr/src
             ls -la
             SRC=/usr/src JOBS=4 sh scripts/build.sh
             SRC=/usr/src JOBS=4 sh scripts/make-iso.sh

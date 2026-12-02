@@ -17,8 +17,8 @@ USER_HOME=$(getent passwd "$USER_NAME" 2>/dev/null | cut -d: -f6 || true)
 echo ">> doas"
 install -m 0600 -o root -g wheel "$HERE/etc/doas.conf" /usr/local/etc/doas.conf
 
-echo ">> Группа sys: добавляю $USER_NAME"
-pw groupmod sys -m "$USER_NAME"
+echo ">> Группа wheel: добавляю $USER_NAME"
+pw groupmod wheel -m "$USER_NAME"
 
 echo ">> rc.conf и sysctl.conf (добавляю в конец, если ещё нет)"
 grep -q 'Feather OS' /etc/rc.conf 2>/dev/null || cat "$HERE/etc/rc.conf.snippet" >> /etc/rc.conf

@@ -37,10 +37,8 @@ feather_firstboot_run()
         return 0
     fi
 
-    echo "feather: первичная настройка для пользователя $user"
-    if sh "$FEATHER_SHARE/scripts/install-config.sh" "$user" &&
-       sh "$FEATHER_SHARE/scripts/install-desktop.sh"; then
-        touch "$MARKER"
+    echo "feather: первичная настройка (startwarm)"
+    if sh "$FEATHER_SHARE/scripts/startwarm"; then
         echo "feather: готово"
     else
         echo "feather: что-то не сработало, повторю при следующей загрузке"

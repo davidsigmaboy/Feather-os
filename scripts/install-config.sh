@@ -24,6 +24,9 @@ echo ">> rc.conf и sysctl.conf (добавляю в конец, если ещё
 grep -q 'Feather OS' /etc/rc.conf 2>/dev/null || cat "$HERE/etc/rc.conf.snippet" >> /etc/rc.conf
 grep -q 'compat.linux.osrelease' /etc/sysctl.conf 2>/dev/null || cat "$HERE/etc/sysctl.conf.snippet" >> /etc/sysctl.conf
 
+echo ">> motd (баннер при входе)"
+install -m 0644 -o root -g wheel "$HERE/etc/motd" /etc/motd
+
 echo ">> os-release"
 install -m 0644 -o root -g wheel "$HERE/etc/os-release" /etc/os-release
 

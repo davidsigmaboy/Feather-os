@@ -4,5 +4,5 @@ ID=feather
 ID_LIKE=freebsd
 VERSION_ID=0.1
 PRETTY_NAME="Feather OS 0.1 (на базе FreeBSD)"
-HOME_URL="https://example.invalid/feather-os"
+HOME_URL="https://github.com/davidsigmaboy/Feather-os"
 LOGO=feather

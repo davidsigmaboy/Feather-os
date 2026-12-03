@@ -1,0 +1,57 @@
+name: test-freebsd
+
+# Ручной запуск: проверяет установку Feather OS внутри виртуальной машины FreeBSD.
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install and verify inside FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: "14.2"
+          arch: x86_64
+          mem: 6144
+          cpu: 4
+          copyback: false
+          run: |
+            set -eux
+            echo "== 1. Проверка имён пакетов"
+            pkg update -f
+            for p in kde6 sddm lxqt xfce firefox fastfetch nvidia-driver drm-kmod iwlwifi-firmware-kmod; do
+              if pkg search -e "$p" | grep -q .; then echo "OK      $p"; else echo "MISSING $p"; fi
+            done
+
+            echo "== 2. Проверка doas.conf"
+            doas -C etc/doas.conf && echo "OK doas.conf"
+
+            echo "== 3. Проверка rc-скрипта и скриптов"
+            for f in etc/rc.d/feather_firstboot scripts/startwarm scripts/install-config.sh \
+                     scripts/install-desktop.sh scripts/install-firstboot.sh scripts/wifi-setup.sh setup.sh; do
+              sh -n "$f" && echo "OK syntax $f"
+            done
+
+            echo "== 4. Тестовый пользователь и установка через setup.sh"
+            pw useradd tester -u 1001 -m -s /bin/sh -G wheel
+            sh setup.sh
+
+            echo "== 5. Полный запуск startwarm (простая версия)"
+            /usr/local/bin/startwarm simple
+
+            echo "== 6. Проверка результата"
+            pkg info -e xfce firefox sddm fastfetch && echo "OK пакеты установлены"
+            sysrc -n sddm_enable
+            sysrc -n dbus_enable
+            grep -q '^linux_load=' /boot/loader.conf && echo "OK linux_load в loader.conf"
+            test -f /home/tester/.config/fastfetch/config.jsonc && echo "OK конфиг fastfetch"
+            test "$(cat /var/db/feather-flavor)" = simple && echo "OK версия simple"
+            test -f /var/db/feather-firstboot.done && echo "OK маркер первичной настройки"
+            doas -C /usr/local/etc/doas.conf && echo "OK doas в системе"
+            grep -q "Feather OS" /etc/motd && echo "OK motd"
+            grep -q 'HOME_URL' /etc/os-release && echo "OK os-release"
+            echo "== Конец проверки"

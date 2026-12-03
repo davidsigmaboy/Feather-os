@@ -64,6 +64,7 @@ say "Обновляю каталог пакетов"
 pkg update -f
 
 say "Настраиваю doas, wheel, fastfetch для $USER_NAME"
+pkg install -y fastfetch
 sh "$SHARE/scripts/install-config.sh" "$USER_NAME"
 
 say "Ставлю рабочий стол: $FLAVOR"

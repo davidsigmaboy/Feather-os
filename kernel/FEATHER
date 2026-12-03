@@ -5,7 +5,9 @@
 include         GENERIC
 ident           FEATHER
 
-# Linux ABI (linuxulator) и LinuxKPI (драйверы GPU/Wi-Fi из Linux через drm-kmod).
+# Linux ABI (linuxulator) в этой версии FreeBSD не вшивается в ядро: это модуль
+# linux, его грузит startwarm через loader.conf.
+# LinuxKPI — драйверы GPU/Wi-Fi из Linux через drm-kmod.
 options         COMPAT_LINUX
 options         COMPAT_LINUX32
 options         COMPAT_LINUXKPI

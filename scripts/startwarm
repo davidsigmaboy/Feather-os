@@ -69,6 +69,10 @@ sh "$SHARE/scripts/install-config.sh" "$USER_NAME"
 say "Ставлю рабочий стол: $FLAVOR"
 sh "$SHARE/scripts/install-desktop.sh" "$FLAVOR"
 
+say "Linux ABI (модуль linuxulator)"
+loader_add linux_load
+echo "Модуль linux включён при загрузке: запускаются многие Linux-программы."
+
 say "Драйверы видеокарт"
 if [ "$HAS_NVIDIA" = yes ]; then
     pkg install -y nvidia-driver
